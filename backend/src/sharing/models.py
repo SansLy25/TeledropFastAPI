@@ -1,9 +1,9 @@
 from datetime import datetime
-from typing import Optional, Union
+from typing import Optional
 
 from sqlalchemy import ForeignKey
 from sqlalchemy.ext.hybrid import hybrid_property
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from core.db import Base
 from storage.enums import Permission

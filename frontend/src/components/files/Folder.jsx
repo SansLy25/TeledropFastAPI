@@ -1,7 +1,7 @@
 import React from "react";
 import FileSystemItem from "./FileSystemItem";
 
-function Folder({ name, view = "big", editable = true }) {
+function Folder({ name, view, editable = true }) {
     return (
         <FileSystemItem
             name={name}

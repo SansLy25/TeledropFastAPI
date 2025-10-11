@@ -13,10 +13,13 @@ import {
     Database,
     BookA,
     Calendar,
-    TypeIcon
+    TypeIcon,
+    List,
+    LayoutGrid,
+    Columns2
+
 } from "lucide-react";
 import ContextMenu from "../components/ui/context_menu/ContextMenu.jsx";
-import ContextMenuButton from "../components/ui/context_menu/ContextMenuButton.jsx";
 import BorderButton from "../components/ui/button/BorderButton.jsx";
 import ListFileView from "../components/files/ListFileView.jsx";
 import ContextMenuRadioGroup from "../components/ui/context_menu/ContextMenuRadioGroup.jsx";
@@ -27,6 +30,7 @@ function Files() {
     let borderMenuComponentRef = useRef(null)
     let [currentSort, setSort] = useState("type")
     let [currentSortOrder, setSortOrder] = useState("ascending")
+    let [currentFileView, setFileView] = useState("grid")
 
     return (
         <div className="flex flex-col dark:bg-neutral-950 h-screen w-screen p-2 py-2 gap-2.5">
@@ -53,18 +57,18 @@ function Files() {
                                     <span className="sm:hidden">Сорт.</span>
                                     <span className="hidden sm:inline">Сортировка</span>
                                 </BorderButton>}>
-                            <ContextMenuRadioGroup value={currentSortOrder} onChange={setSortOrder}>
-                                <ContextMenuRadioButton
-                                    value="ascending"
-                                    text="По возрастанию"
-                                    icon={<ArrowDown01 width={"23px"} height={"23px"}/>}
-                                />
-                                <ContextMenuRadioButton
-                                    value="descending"
-                                    text="По убыванию"
-                                    icon={<ArrowUp01 width={"23px"} height={"23px"}/>}
-                                />
-                            </ContextMenuRadioGroup>
+                                <ContextMenuRadioGroup value={currentSortOrder} onChange={setSortOrder}>
+                                    <ContextMenuRadioButton
+                                        value="ascending"
+                                        text="По возрастанию"
+                                        icon={<ArrowDown01 width={"23px"} height={"23px"}/>}
+                                    />
+                                    <ContextMenuRadioButton
+                                        value="descending"
+                                        text="По убыванию"
+                                        icon={<ArrowUp01 width={"23px"} height={"23px"}/>}
+                                    />
+                                </ContextMenuRadioGroup>
                                 <ContextMenuRadioGroup value={currentSort} onChange={setSort} isLast={true}>
                                     <ContextMenuRadioButton
                                         value="type"
@@ -88,18 +92,35 @@ function Files() {
                                     />
                                 </ContextMenuRadioGroup>
                             </ContextMenu>
-                            <ContextMenu borderElementRef={borderMenuComponentRef}
-                                         actionElement={<BorderButton><Grip width={"20px"} height={"20px"}/>
-                                             <div>Вид</div>
-                                         </BorderButton>}>
-                                <ContextMenuButton text="Кнопка"/>
+                            <ContextMenu
+                                borderElementRef={borderMenuComponentRef}
+                                actionElement={<BorderButton><Grip width={"20px"} height={"20px"}/>
+                                    <span>Вид</span>
+                                </BorderButton>}>
+                                <ContextMenuRadioGroup value={currentFileView} onChange={setFileView} isLast={true}>
+                                    <ContextMenuRadioButton
+                                        value="grid"
+                                        text="Сетка"
+                                        icon={<List width={"23px"} height={"23px"}/>}
+                                    />
+                                    <ContextMenuRadioButton
+                                        value="list"
+                                        text="Список"
+                                        icon={<LayoutGrid width={"23px"} height={"23px"}/>}
+                                    />
+                                    <ContextMenuRadioButton
+                                        value="columns"
+                                        text="Колонки"
+                                        icon={<Columns2 width={"23px"} height={"23px"}/>}
+                                    />
+                                </ContextMenuRadioGroup>
                             </ContextMenu>
                         </div>
                     </div>
                     <ListFileView
                         files={[{name: "Видео.mov"}, {name: "Изображение.png"}, {name: "текст.txt"}]}
                         folders={[{name: "Море"}, {name: "Моя любимая папка"}, {name: "Папка с большим названием c еще большим названием"}, {name: "Море"}, {name: "Моя любимая папка"}, {name: "Папка с большим названием c еще большим названием"}, {name: "Море"}, {name: "Моя любимая папка"}, {name: "Папка с большим названием c еще большим названием"},]}
-                        view="big"
+                        view={currentFileView}
                     />
                 </div>
             </Main>
