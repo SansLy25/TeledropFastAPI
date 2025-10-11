@@ -4,6 +4,7 @@ from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.db import Base
+from sharing.models import UserListSharing
 
 
 class User(Base):
@@ -30,9 +31,15 @@ class User(Base):
         lazy="selectin",
     )
 
-    membered_shares: Mapped["LinkSharing"] = relationship(
-        foreign_keys="[User.current_folder_id]",
+    membered_shares: Mapped[List["UserListSharing"]] = relationship(
+        "UserListSharing",
         back_populates="members",
+        lazy="selectin",
+    )
+
+    authored_user_list_shares: Mapped[List["UserListSharing"]] = relationship(
+        "UserListSharing",
+        back_populates="author",
         lazy="selectin",
     )
 
