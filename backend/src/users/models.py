@@ -30,5 +30,11 @@ class User(Base):
         lazy="selectin",
     )
 
+    membered_shares: Mapped["LinkSharing"] = relationship(
+        foreign_keys="[User.current_folder_id]",
+        back_populates="members",
+        lazy="selectin",
+    )
+
     def __repr__(self) -> str:
         return f"<User(id={self.id}, username='{self.username}')>"
