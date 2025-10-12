@@ -48,6 +48,14 @@ class Folder(Base):
         viewonly=True,
     )
 
+    link_shares: Mapped[List["LinkSharing"]] = relationship(
+        back_populates="folder"
+    )
+
+    list_shares: Mapped[List["UserListSharing"]] = relationship(
+        back_populates="folder"
+    )
+
     def set_parent_owner(self) -> None:
         if self.parent:
             self.owner_id = self.parent.owner_id
@@ -73,6 +81,14 @@ class File(Base):
         cascade="all, delete-orphan",
         order_by="FileVersion.version",
         lazy="selectin",
+    )
+
+    link_shares: Mapped[List["LinkSharing"]] = relationship(
+        back_populates="file"
+    )
+
+    list_shares: Mapped[List["UserListSharing"]] = relationship(
+        back_populates="file"
     )
 
     is_telegram_photo: Mapped[bool] = mapped_column(default=False)

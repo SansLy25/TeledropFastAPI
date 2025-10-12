@@ -21,7 +21,9 @@ user_sharing = Table(
 class AbstractSharing(Base, AbstractConcreteBase):
     __abstract__ = True
 
-    author_id: Mapped[int] = mapped_column(ForeignKey("user.id"), nullable=False)
+    author_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
+    folder_id: Mapped[Optional[int]] = mapped_column(ForeignKey("folder.id"))
+    file_id: Mapped[Optional[int]] = mapped_column(ForeignKey("file.id"))
     permission: Mapped[Permission]
 
 
@@ -29,9 +31,17 @@ class LinkSharing(AbstractSharing):
     __tablename__ = "link_sharing"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+
     author: Mapped["User"] = relationship(
-        "User",
         back_populates="authored_link_shares",
+    )
+
+    folder: Mapped["Folder"] = relationship(
+        back_populates="link_shares"
+    )
+
+    file: Mapped["File"] = relationship(
+        back_populates="link_shares"
     )
 
 
@@ -39,14 +49,23 @@ class UserListSharing(AbstractSharing):
     __tablename__ = "user_list_sharing"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+
     members: Mapped[List["User"]] = relationship(
         secondary=user_sharing,
         back_populates="membered_list_shares",
         lazy="selectin",
     )
+
     author: Mapped["User"] = relationship(
         "User",
         back_populates="authored_user_list_shares",
         lazy="selectin",
     )
 
+    folder: Mapped["Folder"] = relationship(
+        back_populates="list_shares"
+    )
+
+    file: Mapped["File"] = relationship(
+        back_populates="list_shares"
+    )
