@@ -1,34 +1,31 @@
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio.session import AsyncSession
 from sqlalchemy.orm import selectinload
 from telegram_webapp_auth.data import WebAppUser
 
 from storage.models import Folder
+from core.service import BaseService
 from users.models import User
 from users.schemas import UserCreate
 
 
-class UserService:
-    @staticmethod
-    async def get(*, session: AsyncSession, user_id: int) -> User | None:
-        return await session.get(User, user_id)
+class UserService(BaseService):
+    model = User
 
-    @staticmethod
-    async def get_by_tg_id(*, session: AsyncSession, tg_id: int) -> User | None:
+    async def get_by_tg_id(self, tg_id: int) -> User | None:
         stmt = (
             select(User)
             .where(User.telegram_id == tg_id)
             .options(
-                selectinload(User.current_folder), selectinload(User.all_owned_folders)
+                selectinload(User.current_folder),
+                selectinload(User.all_owned_folders)
             )
         )
-        result = await session.execute(stmt)
+        result = await self.session.execute(stmt)
         return result.scalars().first()
 
-    @staticmethod
-    async def create(*, session: AsyncSession, user_in: WebAppUser) -> User:
+    async def create(self, user_in: WebAppUser) -> User:
         telegram_id = user_in.id
-        user_data = user_in.__dict__
+        user_data = user_in.__dict__.copy()
 
         del user_data["id"]
 
@@ -43,6 +40,6 @@ class UserService:
         )
         root_folder = Folder(name="", owner=user, is_root=True)
 
-        session.add_all([user, root_folder])
-        await session.commit()
+        self.session.add_all([user, root_folder])
+        await self.session.commit()
         return user

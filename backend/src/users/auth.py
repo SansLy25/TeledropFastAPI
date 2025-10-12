@@ -65,9 +65,9 @@ async def get_or_create_user(
     session: SessionDp,
     user_init_data: WebAppUser = Depends(get_telegram_user_init_data),
 ) -> User:
-    user = await UserService.get_by_tg_id(session=session, tg_id=user_init_data.id)
+    user = await UserService(session).get_by_tg_id(tg_id=user_init_data.id)
     if user is None:
-        return await UserService.create(session=session, user_in=user_init_data)
+        return await UserService(session).create(user_in=user_init_data)
 
     return user
 

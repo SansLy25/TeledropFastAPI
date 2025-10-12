@@ -33,12 +33,12 @@ storage_rt = APIRouter(prefix="/storage")
 
 @storage_rt.get("/folders/root", tags=["Папки"])
 async def get_root(session: SessionDp, user: UserDp) -> RootFolderReadSchema:
-    return await FolderService.get_root(session=session, user=user)
+    return await FolderService(session).get_root(user)
 
 
 @storage_rt.get("/folders/current", tags=["Папки"])
 async def get_current_folder(user: UserDp, session: SessionDp) -> FolderReadSchema:
-    return await FolderService.get_current_folder(user, session)
+    return await FolderService(session).get_current_folder(user)
 
 
 @storage_rt.post("/folders/{object_id}/current", tags=["Папки"])
@@ -62,7 +62,7 @@ async def create_folder(
     )
 
     await check_conflicts(parent, folder_in.name, session)
-    result = await FolderService.create(session, folder_in, parent)
+    result = await FolderService(session).create(folder_in, parent)
 
     return result
 
@@ -76,8 +76,9 @@ async def get_folder(folder: FolderReadPermission) -> FolderReadSchema:
 async def update_folder(
     session: SessionDp, folder: FolderChangePermission, folder_update: FolderUpdate
 ) -> FolderReadSchema:
-    updated_folder = await FolderService.update(session, folder_update, folder)
-    await FolderService.update_child_paths(session, updated_folder)
+    folder_service = FolderService(session)
+    updated_folder = await folder_service.update(folder_update, folder)
+    await folder_service.update_child_paths(updated_folder)
     return updated_folder
 
 
@@ -93,15 +94,15 @@ async def move_folder(
     )
 
     await check_conflicts(folder_move.new_parent_id, moved_folder.name, session)
-
-    folder = await FolderService.move_folder(session, moved_folder, new_parent)
-    await FolderService.update_child_paths(session, folder)
+    folder_service = FolderService(session)
+    folder = await folder_service.move_folder(moved_folder, new_parent)
+    await FolderService(session).update_child_paths(folder)
     return folder
 
 
 @storage_rt.delete("/folders/{object_id}", tags=["Папки"], status_code=204)
 async def delete_folder(session: SessionDp, folder: FolderChangePermission):
-    await FolderService.delete(session, folder)
+    await FolderService(session).delete(folder)
 
 
 @storage_rt.post("/files/{object_id}/move", tags=["Файлы"])
@@ -112,7 +113,8 @@ async def move_file(
         file_move.new_parent_id, user, session
     )
     await check_conflicts(new_parent, file.name, session)
-    return await FileService.move(session, file, file_move.new_parent_id)
+    file_service = FileService(session)
+    return await file_service.move(file, file_move.new_parent_id)
 
 
 @storage_rt.post("/files/{object_id}/download", tags=["Файлы"])
@@ -127,7 +129,7 @@ async def download_file(
     except TelegramBadRequest:
         raise HTTPException(404, "This version deleted from Telegram servers")
     except TelegramForbiddenError:
-        raise HTTPException(403, "Bot clocked by user")
+        raise HTTPException(403, "Bot blocked by user")
 
 
 @storage_rt.get("/files/{object_id}", tags=["Файлы"])
@@ -141,9 +143,11 @@ async def update_file(
 ) -> FileReadSchema:
     if file_update.name:
         await check_conflicts(file.parent, file_update.name, session)
-    return await FileService.update(session, file_update, file)
+    file_service = FileService(session)
+    return await file_service.update(file_update, file)
 
 
 @storage_rt.delete("/files/{object_id}", tags=["Файлы"], status_code=204)
 async def delete_file(session: SessionDp, file: FileChangePermission):
-    await FileService.delete(session, file)
+    file_service = FileService(session)
+    await file_service.delete(file)
