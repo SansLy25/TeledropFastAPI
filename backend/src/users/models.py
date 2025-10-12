@@ -31,14 +31,18 @@ class User(Base):
         lazy="selectin",
     )
 
-    membered_shares: Mapped[List["UserListSharing"]] = relationship(
-        "UserListSharing",
+    membered_list_shares: Mapped[List["UserListSharing"]] = relationship(
+        secondary="user_sharing",
         back_populates="members",
         lazy="selectin",
     )
 
     authored_user_list_shares: Mapped[List["UserListSharing"]] = relationship(
-        "UserListSharing",
+        back_populates="author",
+        lazy="selectin",
+    )
+
+    authored_link_shares: Mapped[List["LinkSharing"]] = relationship(
         back_populates="author",
         lazy="selectin",
     )

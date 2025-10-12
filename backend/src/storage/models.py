@@ -26,11 +26,13 @@ class Folder(Base):
         remote_side=[id],
         back_populates="folders",
     )
+
     folders: Mapped[List["Folder"]] = relationship(
         back_populates="parent",
         cascade="all, delete-orphan",
         lazy="selectin",
     )
+
     owner: Mapped["User"] = relationship(foreign_keys=[owner_id])
 
     files: Mapped[List["File"]] = relationship(
@@ -65,12 +67,14 @@ class File(Base):
         "path", String(1000), nullable=True
     )
     parent: Mapped["Folder"] = relationship(back_populates="files")
+
     versions: Mapped[List["FileVersion"]] = relationship(
         back_populates="file",
         cascade="all, delete-orphan",
         order_by="FileVersion.version",
         lazy="selectin",
     )
+
     is_telegram_photo: Mapped[bool] = mapped_column(default=False)
 
     @hybrid_property
@@ -106,14 +110,14 @@ class FileVersion(Base):
 
 
 @event.listens_for(Folder, "before_insert")
-def _auto_set_folder_owner(mapper, connection, target: Folder):
+def _auto_set_folder_owner(_, __, target: Folder):
     if not target.owner_id and target.parent:
         target.owner_id = target.parent.owner_id
 
 
 @event.listens_for(Folder, "before_insert")
 @event.listens_for(Folder, "before_update")
-def _auto_set_path(mapper, connection, target: Folder):
+def _auto_set_path(_, __, target: Folder):
     if target.parent:
         target.path = target.parent.path + target.name + "/"
     else:
@@ -122,6 +126,6 @@ def _auto_set_path(mapper, connection, target: Folder):
 
 @event.listens_for(File, "before_insert")
 @event.listens_for(File, "before_update")
-def _auto_set_file_type(mapper, connection, target: File):
+def _auto_set_file_type(_, __, target: File):
     if not target.type:
         target._detect_file_type(target.name)
