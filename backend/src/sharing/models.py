@@ -69,3 +69,23 @@ class UserListSharing(AbstractSharing):
     file: Mapped["File"] = relationship(
         back_populates="list_shares"
     )
+
+    invites: Mapped[List["SharingInvite"]] = relationship(
+        back_populates="sharing"
+    )
+
+
+class SharingInvite(Base):
+    __tablename__ = "sharing_invite"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sharing_id: Mapped[int] = mapped_column(ForeignKey("user_list_sharing.id"))
+    user_to_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
+
+    sharing: Mapped["UserListSharing"] = relationship(
+        back_populates="invites"
+    )
+
+    user_to: Mapped["User"] = relationship(
+        back_populates="sharing_invites"
+    )

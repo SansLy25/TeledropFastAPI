@@ -63,8 +63,8 @@ async def extract_data_from_telegram_object(
 )
 async def file_upload_handler(message: Message):
     session = await get_db_session_for_bot()
-    user = await UserService.get_by_tg_id(session=session, tg_id=message.from_user.id)
-    current_folder = await FolderService.get_current_folder(user, session)
+    user = await UserService(session).get_by_tg_id(tg_id=message.from_user.id)
+    current_folder = await FolderService(session).get_current_folder(user)
 
     message_file = await get_file_telegram_object(message)
     file_data = await extract_data_from_telegram_object(message_file)
