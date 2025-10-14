@@ -4,7 +4,6 @@ from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.db import Base
-from sharing.models import UserListSharing
 
 
 class User(Base):
@@ -31,13 +30,12 @@ class User(Base):
         lazy="selectin",
     )
 
-    membered_list_shares: Mapped[List["UserListSharing"]] = relationship(
-        secondary="user_sharing",
-        back_populates="members",
+    membered_concrete_shares: Mapped[List["UserConcreteSharing"]] = relationship(
+        back_populates="user_to",
         lazy="selectin",
     )
 
-    authored_user_list_shares: Mapped[List["UserListSharing"]] = relationship(
+    authored_concrete_shares: Mapped[List["UserConcreteSharing"]] = relationship(
         back_populates="author",
         lazy="selectin",
     )

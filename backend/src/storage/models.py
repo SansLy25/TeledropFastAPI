@@ -52,7 +52,7 @@ class Folder(Base):
         back_populates="folder"
     )
 
-    list_shares: Mapped[List["UserListSharing"]] = relationship(
+    concrete_shares: Mapped[List["UserConcreteSharing"]] = relationship(
         back_populates="folder"
     )
 
@@ -87,7 +87,7 @@ class File(Base):
         back_populates="file"
     )
 
-    list_shares: Mapped[List["UserListSharing"]] = relationship(
+    concrete_shares: Mapped[List["UserConcreteSharing"]] = relationship(
         back_populates="file"
     )
 

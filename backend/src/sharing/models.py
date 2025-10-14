@@ -1,21 +1,13 @@
 import uuid
-from typing import List, Optional
+from typing import Optional
 
-from sqlalchemy import ForeignKey, Table, Column
+from sqlalchemy import ForeignKey
 from sqlalchemy.ext.declarative import AbstractConcreteBase
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.db import Base
+from sharing.enums import InviteStatus
 from storage.enums import Permission
-
-
-user_sharing = Table(
-    "user_sharing",
-    Base.metadata,
-    Column("user_id", ForeignKey("user.id"), primary_key=True),
-    Column("user_sharing_id", ForeignKey("user_list_sharing.id"), primary_key=True),
-
-)
 
 
 class AbstractSharing(Base, AbstractConcreteBase):
@@ -45,33 +37,28 @@ class LinkSharing(AbstractSharing):
     )
 
 
-class UserListSharing(AbstractSharing):
-    __tablename__ = "user_list_sharing"
+class UserConcreteSharing(AbstractSharing):
+    __tablename__ = "user_concrete_sharing"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    user_to_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
 
-    members: Mapped[List["User"]] = relationship(
-        secondary=user_sharing,
-        back_populates="membered_list_shares",
-        lazy="selectin",
+    user_to: Mapped["User"] = relationship(
+        back_populates="membered_concrete_shares"
     )
 
     author: Mapped["User"] = relationship(
         "User",
-        back_populates="authored_user_list_shares",
+        back_populates="authored_concrete_shares",
         lazy="selectin",
     )
 
     folder: Mapped["Folder"] = relationship(
-        back_populates="list_shares"
+        back_populates="concrete_shares"
     )
 
     file: Mapped["File"] = relationship(
-        back_populates="list_shares"
-    )
-
-    invites: Mapped[List["SharingInvite"]] = relationship(
-        back_populates="sharing"
+        back_populates="concrete_shares"
     )
 
 
@@ -81,6 +68,7 @@ class SharingInvite(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     sharing_id: Mapped[int] = mapped_column(ForeignKey("user_list_sharing.id"))
     user_to_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
+    status: Mapped[InviteStatus]
 
     sharing: Mapped["UserListSharing"] = relationship(
         back_populates="invites"
