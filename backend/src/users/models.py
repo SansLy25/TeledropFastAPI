@@ -16,7 +16,9 @@ class User(Base):
     username: Mapped[Optional[str]]
     language_code: Mapped[Optional[str]]
     photo_url: Mapped[Optional[str]]
-    current_folder_id: Mapped[Optional[int]] = mapped_column(ForeignKey("folder.id"))
+    current_folder_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("folder.id")
+    )
 
     all_owned_folders: Mapped[List["Folder"]] = relationship(
         back_populates="owner",
@@ -30,17 +32,12 @@ class User(Base):
         lazy="selectin",
     )
 
-    membered_concrete_shares: Mapped[List["UserConcreteSharing"]] = relationship(
+    given_accesses: Mapped[List["Access"]] = relationship(
         back_populates="user_to",
         lazy="selectin",
     )
 
-    authored_concrete_shares: Mapped[List["UserConcreteSharing"]] = relationship(
-        back_populates="author",
-        lazy="selectin",
-    )
-
-    authored_link_shares: Mapped[List["LinkSharing"]] = relationship(
+    authored_accesses: Mapped[List["Access"]] = relationship(
         back_populates="author",
         lazy="selectin",
     )

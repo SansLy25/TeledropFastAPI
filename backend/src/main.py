@@ -9,6 +9,8 @@ from storage.views import storage_rt
 from telegram_bot.bot import bot
 from telegram_bot.views import bot_rt
 from users.views import user_rt
+from sharing.models import Access
+
 
 logging.basicConfig(level=logging.INFO)
 
@@ -27,7 +29,7 @@ app.include_router(create_main_router())
 
 
 async def register_webhook():
-    webhook_info = await bot.get_webhook_info()
+    webhook_info = await bot.get_webhook_info() # код зависает
     full_url = settings.HOST_NAME + "/api/telegram/bot/webhook"
 
     if webhook_info.url != full_url:
