@@ -4,7 +4,6 @@ from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.db import Base
-from sharing.models import UserListSharing
 
 
 class User(Base):
@@ -17,7 +16,9 @@ class User(Base):
     username: Mapped[Optional[str]]
     language_code: Mapped[Optional[str]]
     photo_url: Mapped[Optional[str]]
-    current_folder_id: Mapped[Optional[int]] = mapped_column(ForeignKey("folder.id"))
+    current_folder_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("folder.id")
+    )
 
     all_owned_folders: Mapped[List["Folder"]] = relationship(
         back_populates="owner",
@@ -31,18 +32,12 @@ class User(Base):
         lazy="selectin",
     )
 
-    membered_list_shares: Mapped[List["UserListSharing"]] = relationship(
-        secondary="user_sharing",
-        back_populates="members",
+    given_accesses: Mapped[List["Access"]] = relationship(
+        back_populates="user_to",
         lazy="selectin",
     )
 
-    authored_user_list_shares: Mapped[List["UserListSharing"]] = relationship(
-        back_populates="author",
-        lazy="selectin",
-    )
-
-    authored_link_shares: Mapped[List["LinkSharing"]] = relationship(
+    authored_accesses: Mapped[List["Access"]] = relationship(
         back_populates="author",
         lazy="selectin",
     )
