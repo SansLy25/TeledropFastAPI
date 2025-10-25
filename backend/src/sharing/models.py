@@ -5,40 +5,33 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from core.db import Base
 from storage.enums import Permission
+from storage.models import FileSystemObject
 
 
 class Access(Base):
     __tablename__ = "access"
 
     author_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
-    folder_id: Mapped[Optional[int]] = mapped_column(ForeignKey("folder.id"))
-    file_id: Mapped[Optional[int]] = mapped_column(ForeignKey("file.id"))
+    file_system_object_id: Mapped[int] = mapped_column(ForeignKey("file_system_object.id"))
     permission: Mapped[Permission]
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_to_id: Mapped[int] = mapped_column(ForeignKey("user.id"))
 
     user_to: Mapped["User"] = relationship(
+        foreign_keys=[user_to_id],
         back_populates="given_accesses"
     )
 
     author: Mapped["User"] = relationship(
+        foreign_keys=[author_id],
         back_populates="authored_accesses",
         lazy="selectin",
     )
 
-    folder: Mapped[Optional["Folder"]] = relationship(
+    file_system_object: Mapped[Optional["FileSystemObject"]] = relationship(
         back_populates="accesses"
     )
-
-    file: Mapped[Optional["File"]] = relationship(
-        back_populates="accesses"
-    )
-
-    def validate_target(self):
-        if self.folder_id and self.file_id:
-            raise ValueError(
-                "Sharing cannot reference both folder and file simultaneously.")
 
 
 class SharingInvite(Base):
